@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { useComparison } from '../context/ComparisonContext';
 import ApiService from '../utils/api';
 
 const ProductDetail = () => {
@@ -13,6 +14,7 @@ const ProductDetail = () => {
   const [quantity, setQuantity] = useState(1);
   
   const { addToCart, isInCart, getCartItem } = useCart();
+  const { addToComparison, isInComparison, canAddToComparison } = useComparison();
 
   useEffect(() => {
     if (id) {
@@ -46,6 +48,13 @@ const ProductDetail = () => {
   const handleBuyNow = () => {
     addToCart(product, quantity);
     navigate('/cart');
+  };
+
+  const handleAddToComparison = () => {
+    const { canAdd } = canAddToComparison(product);
+    if (canAdd) {
+      addToComparison(product);
+    }
   };
 
   if (loading) {
@@ -250,17 +259,29 @@ const ProductDetail = () => {
                     </span>
                   </div>
                   
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <button
                       onClick={handleAddToCart}
                       disabled={isInCart(product._id)}
-                      className={`py-3 px-6 rounded-xl font-semibold smooth-transition ${
+                      className={`py-3 px-4 rounded-xl font-semibold smooth-transition ${
                         isInCart(product._id)
                           ? 'bg-green-100 text-green-800 border-2 border-green-300'
                           : 'btn-secondary transform hover:scale-105 active:scale-95'
                       }`}
                     >
                       {isInCart(product._id) ? '✓ Added to Cart' : 'Add to Cart'}
+                    </button>
+                    
+                    <button
+                      onClick={handleAddToComparison}
+                      disabled={isInComparison(product._id)}
+                      className={`py-3 px-4 rounded-xl font-semibold smooth-transition ${
+                        isInComparison(product._id)
+                          ? 'bg-blue-100 text-blue-800 border-2 border-blue-300'
+                          : 'bg-gray-100 text-gray-600 hover:bg-blue-100 hover:text-blue-600 border-2 border-gray-200 hover:border-blue-300'
+                      }`}
+                    >
+                      {isInComparison(product._id) ? '✓ In Comparison' : 'Compare'}
                     </button>
                     
                     <button

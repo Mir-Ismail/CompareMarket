@@ -62,10 +62,37 @@ router.get('/', async (req, res) => {
       if (req.query.maxPrice) filter.price.$lte = parseFloat(req.query.maxPrice);
     }
 
+    // Handle sorting
+    let sortOptions = { createdAt: -1 }; // Default: newest first
+    if (req.query.sort) {
+      switch (req.query.sort) {
+        case 'createdAt':
+          sortOptions = { createdAt: -1 };
+          break;
+        case '-createdAt':
+          sortOptions = { createdAt: 1 };
+          break;
+        case 'price':
+          sortOptions = { price: 1 };
+          break;
+        case '-price':
+          sortOptions = { price: -1 };
+          break;
+        case 'name':
+          sortOptions = { name: 1 };
+          break;
+        case '-name':
+          sortOptions = { name: -1 };
+          break;
+        default:
+          sortOptions = { createdAt: -1 };
+      }
+    }
+
     const products = await Product.find(filter)
       .populate('category', 'name slug')
       .populate('vendor', 'name businessName')
-      .sort({ createdAt: -1 })
+      .sort(sortOptions)
       .skip(skip)
       .limit(limit);
 

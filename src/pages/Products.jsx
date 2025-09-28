@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { useComparison } from '../context/ComparisonContext';
 import ApiService from '../utils/api';
 
 const Products = () => {
@@ -11,6 +12,7 @@ const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   
   const { addToCart, isInCart, getCartItem } = useCart();
+  const { addToComparison, isInComparison, canAddToComparison, error: comparisonError, clearError } = useComparison();
   
   // Filter states
   const [filters, setFilters] = useState({
@@ -18,7 +20,7 @@ const Products = () => {
     category: searchParams.get('category') || '',
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
-    sort: searchParams.get('sort') || 'newest'
+    sort: searchParams.get('sort') || 'createdAt'
   });
   
   const [pagination, setPagination] = useState({
@@ -50,7 +52,8 @@ const Products = () => {
         ...(filters.search && { search: filters.search }),
         ...(filters.category && { category: filters.category }),
         ...(filters.minPrice && { minPrice: filters.minPrice }),
-        ...(filters.maxPrice && { maxPrice: filters.maxPrice })
+        ...(filters.maxPrice && { maxPrice: filters.maxPrice }),
+        ...(filters.sort && { sort: filters.sort })
       };
       
       const response = await ApiService.getProducts(params);
@@ -96,13 +99,22 @@ const Products = () => {
     addToCart(product);
   };
 
+  const handleAddToComparison = (product) => {
+    const { canAdd, reason } = canAddToComparison(product);
+    if (canAdd) {
+      addToComparison(product);
+    } else {
+      console.log('Cannot add to comparison:', reason);
+    }
+  };
+
   const clearFilters = () => {
     setFilters({
       search: '',
       category: '',
       minPrice: '',
       maxPrice: '',
-      sort: 'newest'
+      sort: 'createdAt'
     });
     setSearchParams({});
   };
@@ -206,11 +218,12 @@ const Products = () => {
                 onChange={(e) => handleFilterChange('sort', e.target.value)}
                 className="form-input w-auto animate-slide-in-right"
               >
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
+                <option value="createdAt">Newest First</option>
+                <option value="-createdAt">Oldest First</option>
+                <option value="price">Price: Low to High</option>
+                <option value="-price">Price: High to Low</option>
                 <option value="name">Name A-Z</option>
+                <option value="-name">Name Z-A</option>
               </select>
             </div>
 
@@ -230,6 +243,24 @@ const Products = () => {
                     <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                   </svg>
                   {error}
+                </div>
+              </div>
+            )}
+
+            {/* Comparison Error */}
+            {comparisonError && (
+              <div className="alert-error text-center mb-4">
+                <div className="flex items-center justify-center">
+                  <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                  {comparisonError}
+                  <button 
+                    onClick={clearError}
+                    className="ml-3 text-red-800 hover:text-red-900 underline"
+                  >
+                    Dismiss
+                  </button>
                 </div>
               </div>
             )}
@@ -291,15 +322,17 @@ const Products = () => {
                           </span>
                         </div>
                         
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between mb-3">
                           <span className="text-sm text-gray-600">
                             by {product.vendor?.businessName || product.vendor?.name}
                           </span>
-                          
+                        </div>
+                        
+                        <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleAddToCart(product)}
                             disabled={product.stock === 0 || isInCart(product._id)}
-                            className={`px-4 py-2 rounded-xl font-semibold text-sm smooth-transition ${
+                            className={`flex-1 px-3 py-2 rounded-xl font-semibold text-sm smooth-transition ${
                               product.stock === 0 
                                 ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                                 : isInCart(product._id)
@@ -313,6 +346,21 @@ const Products = () => {
                               ? '✓ Added'
                               : 'Add to Cart'
                             }
+                          </button>
+                          
+                          <button
+                            onClick={() => handleAddToComparison(product)}
+                            disabled={isInComparison(product._id)}
+                            title={isInComparison(product._id) ? 'Already in comparison' : 'Add to comparison'}
+                            className={`p-2 rounded-xl smooth-transition ${
+                              isInComparison(product._id)
+                                ? 'bg-blue-100 text-blue-800 border-2 border-blue-300'
+                                : 'bg-gray-100 text-gray-600 hover:bg-blue-100 hover:text-blue-600 border-2 border-gray-200 hover:border-blue-300'
+                            }`}
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
                           </button>
                         </div>
                       </div>

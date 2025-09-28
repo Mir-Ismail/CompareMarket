@@ -1,90 +1,301 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { useComparison } from '../context/ComparisonContext';
+import { useCart } from '../context/CartContext';
 
 const CompareProducts = () => {
+  const { products, clearComparison, removeFromComparison, getCurrentCategory } = useComparison();
+  const { addToCart, isInCart } = useCart();
+  
+  const category = getCurrentCategory();
+
+  if (products.length === 0) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <div className="gradient-primary bg-pattern py-12">
+          <div className="container mx-auto px-4">
+            <h1 className="text-4xl font-bold text-white drop-shadow-lg text-center mb-4 animate-fade-in-up">
+              Product Comparison
+            </h1>
+            <p className="text-white/95 text-lg text-center font-medium drop-shadow animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+              Compare products side-by-side to make informed decisions
+            </p>
+          </div>
+        </div>
+
+        <div className="container mx-auto px-4 py-16">
+          <div className="max-w-2xl mx-auto text-center">
+            <div className="glass rounded-2xl p-8 shadow-lg animate-fade-in-up">
+              <svg className="w-24 h-24 text-gray-400 mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              <h1 className="text-3xl font-bold text-gray-800 mb-4">No Products to Compare</h1>
+              <p className="text-gray-600 mb-8">Add products to your comparison from the products page to see them side-by-side.</p>
+              <Link 
+                to="/products" 
+                className="btn-primary inline-block"
+              >
+                Browse Products
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Group comparison attributes
+  const getComparisonData = () => {
+    const attributes = {
+      basic: ['name', 'price', 'description'],
+      specifications: [],
+      features: []
+    };
+
+    // Collect all unique specifications
+    products.forEach(product => {
+      product.specifications?.forEach(spec => {
+        if (!attributes.specifications.find(s => s.name === spec.name)) {
+          attributes.specifications.push({ name: spec.name });
+        }
+      });
+    });
+
+    // Collect all unique features
+    products.forEach(product => {
+      product.features?.forEach(feature => {
+        if (!attributes.features.includes(feature)) {
+          attributes.features.push(feature);
+        }
+      });
+    });
+
+    return attributes;
+  };
+
+  const comparisonData = getComparisonData();
+
+  const getSpecValue = (product, specName) => {
+    const spec = product.specifications?.find(s => s.name === specName);
+    return spec ? spec.value : 'N/A';
+  };
+
+  const hasFeature = (product, feature) => {
+    return product.features?.includes(feature);
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600">
-      <div className="container mx-auto px-4 py-16">
-        <div className="max-w-6xl mx-auto bg-white rounded-lg shadow-xl p-8">
-          <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold text-gray-900 mb-4">Compare Products</h1>
-            <p className="text-xl text-gray-600">Make informed decisions with side-by-side comparisons</p>
+    <div className="min-h-screen bg-gray-50">
+      {/* Hero Section */}
+      <div className="gradient-primary bg-pattern py-12">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-white drop-shadow-lg mb-4 animate-fade-in-up">
+              Product Comparison
+            </h1>
+            <p className="text-white/95 text-lg font-medium drop-shadow animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+              Comparing {products.length} products in {category?.name}
+            </p>
           </div>
           
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-8">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <svg className="h-8 w-8 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <div className="ml-3">
-                <h3 className="text-lg font-medium text-yellow-800">Feature Coming Soon!</h3>
-                <p className="text-yellow-700">
-                  Our powerful product comparison tool is under development. You'll soon be able to compare 
-                  products side-by-side by features, prices, ratings, and more.
-                </p>
-              </div>
-            </div>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="bg-purple-100 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                <svg className="h-8 w-8 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Side-by-Side Comparison</h3>
-              <p className="text-gray-600">Compare multiple products in the same category with detailed specifications and features.</p>
-            </div>
-            
-            <div className="text-center">
-              <div className="bg-blue-100 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                <svg className="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Price Analysis</h3>
-              <p className="text-gray-600">Get detailed price comparisons and value analysis to make the best purchasing decisions.</p>
-            </div>
-            
-            <div className="text-center">
-              <div className="bg-pink-100 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                <svg className="h-8 w-8 text-pink-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Ratings & Reviews</h3>
-              <p className="text-gray-600">Compare customer ratings, reviews, and feedback to understand real user experiences.</p>
-            </div>
-          </div>
-          
-          <div className="text-center mt-12">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">How It Will Work</h3>
-            <div className="max-w-3xl mx-auto text-left space-y-4">
-              <div className="flex items-start">
-                <span className="bg-purple-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium mr-4 mt-1">1</span>
-                <p className="text-gray-700">Browse products and select items you want to compare from the same category</p>
-              </div>
-              <div className="flex items-start">
-                <span className="bg-purple-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium mr-4 mt-1">2</span>
-                <p className="text-gray-700">View detailed side-by-side comparison with specifications, prices, and features</p>
-              </div>
-              <div className="flex items-start">
-                <span className="bg-purple-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium mr-4 mt-1">3</span>
-                <p className="text-gray-700">Make informed decisions based on comprehensive data and user reviews</p>
-              </div>
-            </div>
-          </div>
-          
-          <div className="text-center mt-8">
-            <a 
-              href="/" 
-              className="inline-block bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-colors"
+          <div className="text-center animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+            <button
+              onClick={clearComparison}
+              className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-xl font-semibold smooth-transition mr-4"
             >
-              Browse Products
-            </a>
+              Clear All
+            </button>
+            <Link
+              to="/products"
+              className="bg-white text-gray-800 hover:bg-gray-100 px-6 py-3 rounded-xl font-semibold smooth-transition"
+            >
+              Add More Products
+            </Link>
           </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-8">
+        {/* Comparison Table */}
+        <div className="glass rounded-2xl p-6 shadow-lg overflow-x-auto animate-fade-in-up">
+          <table className="w-full">
+            <thead>
+              <tr>
+                <th className="text-left p-4 font-bold text-gray-800 w-1/5">Attribute</th>
+                {products.map((product, index) => (
+                  <th key={product._id} className="text-center p-4 w-1/5">
+                    <div className="space-y-3">
+                      <div className="relative">
+                        <img
+                          src={product.images?.[0]?.url || '/placeholder-product.jpg'}
+                          alt={product.name}
+                          className="w-24 h-24 object-cover rounded-xl mx-auto border-2 border-gray-200"
+                        />
+                        <button
+                          onClick={() => removeFromComparison(product._id)}
+                          className="absolute -top-2 -right-2 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center hover:bg-red-600 smooth-transition"
+                          title="Remove from comparison"
+                        >
+                          <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+                      </div>
+                      <h3 className="font-bold text-gray-800 text-sm leading-tight">
+                        {product.name}
+                      </h3>
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            
+            <tbody>
+              {/* Price Row */}
+              <tr className="border-t border-gray-200">
+                <td className="p-4 font-semibold text-gray-700 bg-gray-50">Price</td>
+                {products.map(product => (
+                  <td key={product._id} className="p-4 text-center">
+                    <div className="text-2xl font-bold text-teal-600">
+                      ${product.price.toFixed(2)}
+                    </div>
+                    {product.originalPrice && product.originalPrice > product.price && (
+                      <div className="text-sm text-gray-500 line-through">
+                        ${product.originalPrice.toFixed(2)}
+                      </div>
+                    )}
+                  </td>
+                ))}
+              </tr>
+              
+              {/* Stock Row */}
+              <tr className="border-t border-gray-200 bg-gray-50">
+                <td className="p-4 font-semibold text-gray-700">Stock</td>
+                {products.map(product => (
+                  <td key={product._id} className="p-4 text-center">
+                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                      product.stock > 10 
+                        ? 'bg-green-100 text-green-800' 
+                        : product.stock > 0 
+                        ? 'bg-yellow-100 text-yellow-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      {product.stock > 10 ? 'In Stock' : product.stock > 0 ? `${product.stock} left` : 'Out of Stock'}
+                    </span>
+                  </td>
+                ))}
+              </tr>
+
+              {/* Vendor Row */}
+              <tr className="border-t border-gray-200">
+                <td className="p-4 font-semibold text-gray-700 bg-gray-50">Vendor</td>
+                {products.map(product => (
+                  <td key={product._id} className="p-4 text-center">
+                    <span className="font-medium text-gray-800">
+                      {product.vendor?.businessName || product.vendor?.name}
+                    </span>
+                  </td>
+                ))}
+              </tr>
+
+              {/* Description Row */}
+              <tr className="border-t border-gray-200 bg-gray-50">
+                <td className="p-4 font-semibold text-gray-700">Description</td>
+                {products.map(product => (
+                  <td key={product._id} className="p-4">
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      {product.shortDescription || product.description || 'No description available'}
+                    </p>
+                  </td>
+                ))}
+              </tr>
+
+              {/* Specifications */}
+              {comparisonData.specifications.length > 0 && (
+                <>
+                  <tr className="border-t-4 border-teal-200">
+                    <td colSpan={products.length + 1} className="p-4 bg-teal-50">
+                      <h3 className="font-bold text-teal-800 text-lg">Specifications</h3>
+                    </td>
+                  </tr>
+                  {comparisonData.specifications.map((spec, index) => (
+                    <tr key={spec.name} className={`border-t border-gray-200 ${index % 2 === 0 ? 'bg-gray-50' : ''}`}>
+                      <td className="p-4 font-semibold text-gray-700">{spec.name}</td>
+                      {products.map(product => (
+                        <td key={product._id} className="p-4 text-center">
+                          <span className="text-gray-800">{getSpecValue(product, spec.name)}</span>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </>
+              )}
+
+              {/* Features */}
+              {comparisonData.features.length > 0 && (
+                <>
+                  <tr className="border-t-4 border-blue-200">
+                    <td colSpan={products.length + 1} className="p-4 bg-blue-50">
+                      <h3 className="font-bold text-blue-800 text-lg">Features</h3>
+                    </td>
+                  </tr>
+                  {comparisonData.features.map((feature, index) => (
+                    <tr key={feature} className={`border-t border-gray-200 ${index % 2 === 0 ? 'bg-gray-50' : ''}`}>
+                      <td className="p-4 font-semibold text-gray-700">{feature}</td>
+                      {products.map(product => (
+                        <td key={product._id} className="p-4 text-center">
+                          {hasFeature(product, feature) ? (
+                            <svg className="w-6 h-6 text-green-500 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                            </svg>
+                          ) : (
+                            <svg className="w-6 h-6 text-red-500 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                            </svg>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </>
+              )}
+
+              {/* Action Buttons Row */}
+              <tr className="border-t-4 border-gray-300 bg-white">
+                <td className="p-4 font-bold text-gray-800">Actions</td>
+                {products.map(product => (
+                  <td key={product._id} className="p-4 text-center">
+                    <div className="space-y-2">
+                      <Link
+                        to={`/products/${product._id}`}
+                        className="block w-full btn-secondary text-sm py-2"
+                      >
+                        View Details
+                      </Link>
+                      <button
+                        onClick={() => addToCart(product)}
+                        disabled={product.stock === 0 || isInCart(product._id)}
+                        className={`w-full py-2 px-3 rounded-xl font-semibold text-sm smooth-transition ${
+                          product.stock === 0 
+                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            : isInCart(product._id)
+                            ? 'bg-green-100 text-green-800 border-2 border-green-300'
+                            : 'btn-primary'
+                        }`}
+                      >
+                        {product.stock === 0 
+                          ? 'Out of Stock'
+                          : isInCart(product._id)
+                          ? '✓ In Cart'
+                          : 'Add to Cart'
+                        }
+                      </button>
+                    </div>
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

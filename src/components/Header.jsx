@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import CartIcon from './CartIcon';
+import ComparisonIcon from './ComparisonIcon';
 
 const Header = () => {
   const { user, isAuthenticated, logout } = useAuth();
@@ -49,6 +51,7 @@ const Header = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
             <Link to="/" className="hover:text-yellow-300 transition-colors">Home</Link>
+            <Link to="/products" className="hover:text-yellow-300 transition-colors">Products</Link>
             
             <div className="relative">
               <button
@@ -92,6 +95,10 @@ const Header = () => {
           
           {/* Desktop Navigation - Auth dependent */}
           <div className="hidden md:flex items-center space-x-3">
+            {/* Cart and Comparison Icons - available to all users */}
+            <ComparisonIcon />
+            <CartIcon />
+            
             {isAuthenticated ? (
               <>
                 {/* Dashboard Link based on role */}
@@ -163,6 +170,10 @@ const Header = () => {
                 Home
               </Link>
               
+              <Link to="/products" className="hover:text-yellow-300 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
+                Products
+              </Link>
+              
               {/* Mobile Categories */}
               <div>
                 <button
@@ -207,6 +218,16 @@ const Header = () => {
               <Link to="/about" className="hover:text-yellow-300 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
                 About
               </Link>
+              
+              {/* Mobile Cart */}
+              <div className="pt-2">
+                <Link to="/cart" className="flex items-center hover:text-yellow-300 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
+                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.8 9.8M7 13v6a2 2 0 002 2h6a2 2 0 002-2v-6m-8 0V9a2 2 0 012-2h4a2 2 0 012 2v4.01" />
+                  </svg>
+                  Shopping Cart
+                </Link>
+              </div>
               
               {/* Mobile Auth/User Section */}
               <div className="flex flex-col space-y-2 pt-4 border-t border-blue-500">
