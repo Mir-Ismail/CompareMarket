@@ -25,7 +25,7 @@ function App() {
           <Router>
             <div className="min-h-screen flex flex-col bg-gray-50">
               <Header />
-              <main className="flex-grow pt-32">
+              <main className="flex-grow">
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/login" element={<Login />} />
