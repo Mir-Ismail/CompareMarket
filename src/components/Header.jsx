@@ -41,8 +41,13 @@ const Header = () => {
   };
 
   return (
-    <header className="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg">
-      <div className="container mx-auto px-4 py-4">
+    <header className="bg-gradient-to-br from-indigo-900 via-purple-800 to-blue-900 text-white shadow-2xl backdrop-blur-sm border-b border-white/10 relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/20 to-purple-600/20"></div>
+      <div className="absolute top-0 left-1/4 w-96 h-96 bg-gradient-to-br from-blue-400/10 to-purple-400/10 rounded-full blur-3xl"></div>
+      <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-gradient-to-tl from-indigo-400/10 to-cyan-400/10 rounded-full blur-3xl"></div>
+      
+      <div className="container mx-auto px-4 py-4 relative z-10">
         <div className="flex justify-between items-center">
           <Link to="/" className="text-3xl font-bold bg-gradient-to-r from-white to-yellow-300 bg-clip-text text-transparent">
             MarketMatch
@@ -295,18 +300,63 @@ const Header = () => {
           </div>
         )}
         
-        {/* Search Bar */}
-        <div className="mt-4">
-          <div className="max-w-2xl mx-auto">
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search for products, brands, categories..."
-                className="w-full px-4 py-3 pl-12 pr-4 text-gray-800 bg-white rounded-lg shadow-md focus:outline-none focus:ring-2 focus:ring-yellow-400"
-              />
-              <svg className="absolute left-4 top-3.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
+        {/* Enhanced Search Bar */}
+        <div className="mt-6">
+          <div className="max-w-4xl mx-auto">
+            <div className="relative group">
+              <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/20 to-orange-400/20 rounded-2xl blur-xl group-focus-within:blur-2xl transition-all duration-300"></div>
+              <div className="relative bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/20 overflow-hidden">
+                <div className="flex items-center">
+                  <div className="flex items-center pl-6 pr-4">
+                    <svg className="w-6 h-6 text-gray-500 group-focus-within:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Search for products, brands, categories..."
+                    className="flex-1 px-2 py-4 text-gray-800 bg-transparent focus:outline-none placeholder-gray-500 font-medium text-lg"
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter') {
+                        const searchTerm = e.target.value.trim();
+                        if (searchTerm) {
+                          window.location.href = `/products?search=${encodeURIComponent(searchTerm)}`;
+                        }
+                      }
+                    }}
+                  />
+                  <button 
+                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 font-semibold transition-all duration-200 flex items-center space-x-2 shadow-lg"
+                    onClick={() => {
+                      const searchInput = document.querySelector('input[placeholder*="Search"]');
+                      const searchTerm = searchInput?.value.trim();
+                      if (searchTerm) {
+                        window.location.href = `/products?search=${encodeURIComponent(searchTerm)}`;
+                      }
+                    }}
+                  >
+                    <span>Search</span>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            {/* Quick Search Suggestions */}
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {['Electronics', 'Fashion', 'Home & Garden', 'Sports', 'Books'].map((suggestion, index) => (
+                <button
+                  key={index}
+                  className="px-4 py-2 bg-white/20 backdrop-blur-sm text-white rounded-full text-sm hover:bg-white/30 transition-all duration-200 border border-white/30"
+                  onClick={() => {
+                    window.location.href = `/products?search=${encodeURIComponent(suggestion)}`;
+                  }}
+                >
+                  {suggestion}
+                </button>
+              ))}
             </div>
           </div>
         </div>

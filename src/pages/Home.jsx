@@ -102,7 +102,7 @@ const Home = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Slider Section */}
-      <div className="relative h-[70vh] overflow-hidden">
+      <div className="relative h-screen overflow-hidden">
         {heroSlides.map((slide, index) => (
           <div
             key={index}
