@@ -1,5 +1,7 @@
-// API base URL - automatically detects the backend URL
-const API_BASE_URL = 'http://localhost:3001/api';
+// API base URL - uses relative path for cloud deployment or localhost for development
+const API_BASE_URL = window.location.hostname.includes('replit.dev') 
+  ? '/api'  // Use relative path in cloud environment (proxied)
+  : 'http://localhost:3001/api';  // Use direct localhost in local development
 
 // API utility functions
 class ApiService {
@@ -12,16 +14,21 @@ class ApiService {
     const url = `${this.baseURL}${endpoint}`;
     const token = localStorage.getItem('token');
     
+    // Check if body is FormData to handle file uploads properly
+    const isFormData = options.body instanceof FormData;
+    
     const config = {
+      ...options,
       headers: {
-        'Content-Type': 'application/json',
+        // Don't set Content-Type for FormData - let browser set multipart/form-data
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
         ...(token && { Authorization: `Bearer ${token}` }),
         ...options.headers,
       },
-      ...options,
     };
 
-    if (config.body && typeof config.body === 'object') {
+    // Only JSON.stringify non-FormData objects
+    if (config.body && typeof config.body === 'object' && !isFormData) {
       config.body = JSON.stringify(config.body);
     }
 
@@ -56,6 +63,53 @@ class ApiService {
 
   async getCurrentUser() {
     return this.request('/auth/me', {
+      method: 'GET',
+    });
+  }
+
+  // Product API methods
+  async getProducts(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    return this.request(`/products${queryString ? '?' + queryString : ''}`, {
+      method: 'GET',
+    });
+  }
+
+  async getProduct(id) {
+    return this.request(`/products/${id}`, {
+      method: 'GET',
+    });
+  }
+
+  async getVendorProducts(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    return this.request(`/products/vendor/my-products${queryString ? '?' + queryString : ''}`, {
+      method: 'GET',
+    });
+  }
+
+  async createProduct(productData) {
+    return this.request('/products', {
+      method: 'POST',
+      body: productData, // FormData object
+    });
+  }
+
+  async updateProduct(id, productData) {
+    return this.request(`/products/${id}`, {
+      method: 'PUT', 
+      body: productData, // FormData object
+    });
+  }
+
+  async deleteProduct(id) {
+    return this.request(`/products/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getCategories() {
+    return this.request('/products/categories/list', {
       method: 'GET',
     });
   }

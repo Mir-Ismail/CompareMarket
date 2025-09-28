@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const connectDB = require('./config/database');
+// Database connection will be imported above
 
 // Load environment variables
 dotenv.config();
@@ -9,8 +9,18 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// Connect to MongoDB
-connectDB();
+// Set up MongoDB connection listeners immediately
+const { connectDB, setupConnectionListeners } = require('./config/database');
+setupConnectionListeners();
+
+// Connect to MongoDB (non-blocking)
+connectDB().then((result) => {
+  if (result.connected) {
+    console.log('🎯 Database integration: READY');
+  } else {
+    console.log('🔧 Database integration: PENDING (check MONGODB_SETUP.md)');
+  }
+});
 
 // Middleware
 app.use(cors({
@@ -22,13 +32,22 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/products', require('./routes/products'));
 
-// Basic route
+// Basic route with database status
 app.get('/api/health', (req, res) => {
+  const dbStatus = require('./config/database').getConnectionStatus();
   res.json({ 
     message: 'MarketMatch API is running!', 
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
+    environment: process.env.NODE_ENV || 'development',
+    database: {
+      connected: dbStatus.isConnected,
+      status: dbStatus.readyState === 1 ? 'connected' : 
+              dbStatus.readyState === 2 ? 'connecting' : 
+              dbStatus.readyState === 3 ? 'disconnecting' : 'disconnected',
+      host: dbStatus.host
+    }
   });
 });
 

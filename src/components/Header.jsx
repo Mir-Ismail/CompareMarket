@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Header = () => {
+  const { user, isAuthenticated, logout } = useAuth();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -88,14 +90,54 @@ const Header = () => {
             <Link to="/about" className="hover:text-yellow-300 transition-colors">About</Link>
           </div>
           
-          {/* Desktop Auth Buttons */}
-          <div className="hidden md:flex space-x-3">
-            <Link to="/login" className="bg-white text-blue-600 hover:bg-gray-100 px-4 py-2 rounded-lg font-medium transition-colors">
-              Login
-            </Link>
-            <Link to="/register" className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
-              Register
-            </Link>
+          {/* Desktop Navigation - Auth dependent */}
+          <div className="hidden md:flex items-center space-x-3">
+            {isAuthenticated ? (
+              <>
+                {/* Dashboard Link based on role */}
+                {user?.role === 'admin' && (
+                  <Link 
+                    to="/admin/dashboard" 
+                    className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                  >
+                    Admin Dashboard
+                  </Link>
+                )}
+                {user?.role === 'vendor' && (
+                  <Link 
+                    to="/vendor/dashboard" 
+                    className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                  >
+                    Vendor Dashboard
+                  </Link>
+                )}
+                
+                {/* User Info and Logout */}
+                <div className="flex items-center space-x-3">
+                  <span className="text-white font-medium">
+                    {user?.name} 
+                    <span className="text-xs bg-white bg-opacity-20 px-2 py-1 rounded-full ml-2">
+                      {user?.role}
+                    </span>
+                  </span>
+                  <button
+                    onClick={logout}
+                    className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                  >
+                    Logout
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="bg-white text-blue-600 hover:bg-gray-100 px-4 py-2 rounded-lg font-medium transition-colors">
+                  Login
+                </Link>
+                <Link to="/register" className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                  Register
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile Hamburger Button */}
@@ -166,22 +208,67 @@ const Header = () => {
                 About
               </Link>
               
-              {/* Mobile Auth Buttons */}
+              {/* Mobile Auth/User Section */}
               <div className="flex flex-col space-y-2 pt-4 border-t border-blue-500">
-                <Link 
-                  to="/login" 
-                  className="bg-white text-blue-600 hover:bg-gray-100 px-4 py-2 rounded-lg font-medium transition-colors text-center"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  Login
-                </Link>
-                <Link 
-                  to="/register" 
-                  className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg font-medium transition-colors text-center"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  Register
-                </Link>
+                {isAuthenticated ? (
+                  <>
+                    {/* Dashboard Links for mobile */}
+                    {user?.role === 'admin' && (
+                      <Link 
+                        to="/admin/dashboard" 
+                        className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg font-medium transition-colors text-center"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        Admin Dashboard
+                      </Link>
+                    )}
+                    {user?.role === 'vendor' && (
+                      <Link 
+                        to="/vendor/dashboard" 
+                        className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium transition-colors text-center"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        Vendor Dashboard
+                      </Link>
+                    )}
+                    
+                    <div className="text-center py-2">
+                      <span className="text-white font-medium">
+                        {user?.name}
+                      </span>
+                      <span className="block text-xs text-yellow-300">
+                        {user?.role}
+                      </span>
+                    </div>
+                    
+                    <button
+                      onClick={() => {
+                        logout();
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                    >
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link 
+                      to="/login" 
+                      className="bg-white text-blue-600 hover:bg-gray-100 px-4 py-2 rounded-lg font-medium transition-colors text-center"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      Login
+                    </Link>
+                    <Link 
+                      to="/register" 
+                      className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg font-medium transition-colors text-center"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      Register
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>
