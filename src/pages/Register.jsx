@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -7,24 +8,88 @@ const Register = () => {
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'buyer'
+    role: 'buyer',
+    businessName: '',
+    businessDescription: ''
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const { register } = useAuth();
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
     });
+    // Clear messages when user starts typing
+    if (error) setError('');
+    if (success) setSuccess('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
+    setError('');
+    setSuccess('');
+    
+    // Validation
     if (formData.password !== formData.confirmPassword) {
-      alert('Passwords do not match!');
+      setError('Passwords do not match!');
+      setIsSubmitting(false);
       return;
     }
-    console.log('Registration attempt:', formData);
-    // TODO: Implement API call
+
+    if (formData.password.length < 6) {
+      setError('Password must be at least 6 characters long');
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (formData.role === 'vendor' && !formData.businessName.trim()) {
+      setError('Business name is required for vendor accounts');
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      const registrationData = {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        role: formData.role,
+        ...(formData.role === 'vendor' && {
+          businessName: formData.businessName,
+          businessDescription: formData.businessDescription
+        })
+      };
+
+      const result = await register(registrationData);
+      
+      if (result.success) {
+        setSuccess(result.message);
+        
+        // Redirect based on role after a short delay
+        setTimeout(() => {
+          const { role } = result.user;
+          switch (role) {
+            case 'vendor':
+              navigate('/vendor/dashboard');
+              break;
+            default:
+              navigate('/');
+          }
+        }, 1500);
+      } else {
+        setError(result.error || 'Registration failed');
+      }
+    } catch (error) {
+      setError('An unexpected error occurred');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -32,9 +97,25 @@ const Register = () => {
       <div className="max-w-md w-full space-y-8">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Create your account
+            Join MarketMatch
           </h2>
+          <p className="mt-2 text-center text-sm text-gray-600">
+            Create your account to start buying or selling
+          </p>
         </div>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">
+            {error}
+          </div>
+        )}
+
+        {success && (
+          <div className="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-md">
+            {success}
+          </div>
+        )}
+
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-4">
             <div>
@@ -47,6 +128,7 @@ const Register = () => {
                 placeholder="Full Name"
                 value={formData.name}
                 onChange={handleChange}
+                disabled={isSubmitting}
               />
             </div>
             <div>
@@ -59,20 +141,56 @@ const Register = () => {
                 placeholder="Email address"
                 value={formData.email}
                 onChange={handleChange}
+                disabled={isSubmitting}
               />
             </div>
             <div>
+              <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">
+                Account Type
+              </label>
               <select
                 id="role"
                 name="role"
                 className="appearance-none relative block w-full px-3 py-2 border border-gray-300 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 value={formData.role}
                 onChange={handleChange}
+                disabled={isSubmitting}
               >
-                <option value="buyer">Buyer</option>
-                <option value="vendor">Vendor</option>
+                <option value="buyer">Buyer - Shop for products</option>
+                <option value="vendor">Vendor - Sell your products</option>
               </select>
             </div>
+            
+            {formData.role === 'vendor' && (
+              <>
+                <div>
+                  <input
+                    id="businessName"
+                    name="businessName"
+                    type="text"
+                    required
+                    className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    placeholder="Business Name"
+                    value={formData.businessName}
+                    onChange={handleChange}
+                    disabled={isSubmitting}
+                  />
+                </div>
+                <div>
+                  <textarea
+                    id="businessDescription"
+                    name="businessDescription"
+                    rows={3}
+                    className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    placeholder="Describe your business (optional)"
+                    value={formData.businessDescription}
+                    onChange={handleChange}
+                    disabled={isSubmitting}
+                  />
+                </div>
+              </>
+            )}
+            
             <div>
               <input
                 id="password"
@@ -80,9 +198,10 @@ const Register = () => {
                 type="password"
                 required
                 className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                placeholder="Password"
+                placeholder="Password (minimum 6 characters)"
                 value={formData.password}
                 onChange={handleChange}
+                disabled={isSubmitting}
               />
             </div>
             <div>
@@ -95,6 +214,7 @@ const Register = () => {
                 placeholder="Confirm Password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
+                disabled={isSubmitting}
               />
             </div>
           </div>
@@ -102,9 +222,10 @@ const Register = () => {
           <div>
             <button
               type="submit"
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+              disabled={isSubmitting}
+              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Register
+              {isSubmitting ? 'Creating Account...' : 'Create Account'}
             </button>
           </div>
 
