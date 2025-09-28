@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import CartIcon from './CartIcon';
@@ -8,6 +8,7 @@ const Header = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const categories = [
     {
@@ -40,16 +41,37 @@ const Header = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
 
+  // Handle scroll effect
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY;
+      setIsScrolled(scrollPosition > 100);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
-    <header className="bg-gradient-to-br from-indigo-900 via-purple-800 to-blue-900 text-white shadow-2xl backdrop-blur-sm border-b border-white/10 relative overflow-hidden">
+    <header className={`fixed top-0 left-0 right-0 z-50 bg-gradient-to-br from-indigo-900 via-purple-800 to-blue-900 text-white shadow-2xl backdrop-blur-sm border-b border-white/10 relative overflow-hidden transition-all duration-300 ${
+      isScrolled ? 'py-2' : 'py-0'
+    }`}>
       {/* Background Effects */}
       <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/20 to-purple-600/20"></div>
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-gradient-to-br from-blue-400/10 to-purple-400/10 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-gradient-to-tl from-indigo-400/10 to-cyan-400/10 rounded-full blur-3xl"></div>
+      <div className={`absolute top-0 left-1/4 w-96 h-96 bg-gradient-to-br from-blue-400/10 to-purple-400/10 rounded-full blur-3xl transition-opacity duration-300 ${
+        isScrolled ? 'opacity-30' : 'opacity-100'
+      }`}></div>
+      <div className={`absolute bottom-0 right-1/4 w-80 h-80 bg-gradient-to-tl from-indigo-400/10 to-cyan-400/10 rounded-full blur-3xl transition-opacity duration-300 ${
+        isScrolled ? 'opacity-30' : 'opacity-100'
+      }`}></div>
       
-      <div className="container mx-auto px-4 py-4 relative z-10">
+      <div className={`container mx-auto px-4 relative z-10 transition-all duration-300 ${
+        isScrolled ? 'py-2' : 'py-4'
+      }`}>
         <div className="flex justify-between items-center">
-          <Link to="/" className="text-3xl font-bold bg-gradient-to-r from-white to-yellow-300 bg-clip-text text-transparent">
+          <Link to="/" className={`font-bold bg-gradient-to-r from-white to-yellow-300 bg-clip-text text-transparent transition-all duration-300 ${
+            isScrolled ? 'text-xl' : 'text-3xl'
+          }`}>
             MarketMatch
           </Link>
           
@@ -300,8 +322,53 @@ const Header = () => {
           </div>
         )}
         
-        {/* Enhanced Search Bar */}
-        <div className="mt-6">
+        {/* Compact Search Bar (visible when scrolled) */}
+        {isScrolled && (
+          <div className="hidden md:flex items-center flex-1 max-w-md mx-4">
+            <div className="relative w-full group">
+              <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/10 to-orange-400/10 rounded-xl blur-sm group-focus-within:blur-md transition-all duration-300"></div>
+              <div className="relative bg-white/90 backdrop-blur-md rounded-xl shadow-lg border border-white/20 overflow-hidden">
+                <div className="flex items-center">
+                  <div className="flex items-center pl-3 pr-2">
+                    <svg className="w-4 h-4 text-gray-500 group-focus-within:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Search products..."
+                    className="flex-1 px-2 py-2 text-gray-800 bg-transparent focus:outline-none placeholder-gray-500 font-medium text-sm"
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter') {
+                        const searchTerm = e.target.value.trim();
+                        if (searchTerm) {
+                          window.location.href = `/products?search=${encodeURIComponent(searchTerm)}`;
+                        }
+                      }
+                    }}
+                  />
+                  <button 
+                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 font-semibold transition-all duration-200 flex items-center space-x-1 shadow-lg text-sm"
+                    onClick={() => {
+                      const searchInput = document.querySelectorAll('input[placeholder*="Search"]')[isScrolled ? 1 : 0];
+                      const searchTerm = searchInput?.value.trim();
+                      if (searchTerm) {
+                        window.location.href = `/products?search=${encodeURIComponent(searchTerm)}`;
+                      }
+                    }}
+                  >
+                    <span>Search</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Enhanced Search Bar (full version - hidden when scrolled) */}
+        <div className={`transition-all duration-500 overflow-hidden ${
+          isScrolled ? 'max-h-0 opacity-0' : 'max-h-96 opacity-100 mt-6'
+        }`}>
           <div className="max-w-4xl mx-auto">
             <div className="relative group">
               <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/20 to-orange-400/20 rounded-2xl blur-xl group-focus-within:blur-2xl transition-all duration-300"></div>
@@ -328,7 +395,7 @@ const Header = () => {
                   <button 
                     className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 font-semibold transition-all duration-200 flex items-center space-x-2 shadow-lg"
                     onClick={() => {
-                      const searchInput = document.querySelector('input[placeholder*="Search"]');
+                      const searchInput = document.querySelector('input[placeholder*="Search for products"]');
                       const searchTerm = searchInput?.value.trim();
                       if (searchTerm) {
                         window.location.href = `/products?search=${encodeURIComponent(searchTerm)}`;
