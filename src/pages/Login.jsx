@@ -72,10 +72,10 @@ const Login = () => {
                 </svg>
               </div>
             </div>
-            <h2 className="text-4xl font-bold text-white mb-2 animate-slide-in-right">
+            <h2 className="text-4xl font-bold text-white drop-shadow-lg mb-2 animate-slide-in-right">
               Welcome Back
             </h2>
-            <p className="text-white/80 text-lg animate-slide-in-right" style={{ animationDelay: '0.2s' }}>
+            <p className="text-white/95 text-lg font-medium drop-shadow animate-slide-in-right" style={{ animationDelay: '0.2s' }}>
               Sign in to MarketMatch and continue your journey
             </p>
           </div>
@@ -157,10 +157,10 @@ const Login = () => {
             <div className="text-center animate-slide-in-right" style={{ animationDelay: '0.6s' }}>
               <Link 
                 to="/register" 
-                className="text-white/90 hover:text-white smooth-transition inline-flex items-center font-medium"
+                className="text-white hover:text-yellow-200 smooth-transition inline-flex items-center font-medium drop-shadow"
               >
                 Don't have an account? 
-                <span className="ml-1 gradient-accent bg-clip-text text-transparent font-bold">Join us!</span>
+                <span className="ml-1 text-yellow-300 font-bold">Join us!</span>
                 <svg className="w-4 h-4 ml-1 smooth-transition group-hover:translate-x-1" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
                 </svg>

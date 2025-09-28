@@ -121,7 +121,7 @@
 
 /* Form Input Styles */
 .form-input {
-  @apply w-full px-4 py-3 rounded-xl border-2 border-transparent bg-white/90 text-gray-800 placeholder-gray-500 smooth-transition focus:outline-none focus:border-2;
+  @apply w-full px-4 py-3 rounded-xl border-2 border-transparent bg-white/95 text-gray-900 placeholder-gray-600 smooth-transition focus:outline-none focus:border-2;
 }
 
 .form-input:focus {
@@ -156,12 +156,14 @@
 
 /* Error/Success Message Styles */
 .alert-error {
-  @apply px-4 py-3 rounded-xl border-l-4 bg-red-50 border-red-400 text-red-700 animate-slide-in-right;
+  @apply px-4 py-3 rounded-xl border-l-4 bg-red-100 border-red-500 text-red-800 animate-slide-in-right;
+  font-weight: 500;
 }
 
 .alert-success {
-  @apply px-4 py-3 rounded-xl border-l-4 border-green-400 text-green-700 animate-slide-in-right;
-  background: linear-gradient(135deg, var(--green-light) 0%, rgba(167, 227, 153, 0.3) 100%);
+  @apply px-4 py-3 rounded-xl border-l-4 border-green-500 text-green-800 animate-slide-in-right;
+  background: rgba(167, 227, 153, 0.8);
+  font-weight: 500;
 }
 
 /* Background Patterns */
