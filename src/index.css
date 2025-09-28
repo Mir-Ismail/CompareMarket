@@ -1,3 +1,188 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Custom Color Palette */
+:root {
+  --primary-dark: #1A2A80;
+  --primary-purple: #3B38A0;
+  --accent-gold: #FCC61D;
+  --light-gray: #F7F7F7;
+  --success-green: #67C090;
+  --teal-dark: #26667F;
+  --navy-deep: #124170;
+  --blue-medium: #476EAE;
+  --teal-light: #48B3AF;
+  --green-light: #A7E399;
+  --yellow-light: #F6FF99;
+}
+
+/* Custom Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -468px 0;
+  }
+  100% {
+    background-position: 468px 0;
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(252, 198, 29, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(252, 198, 29, 0.8), 0 0 30px rgba(252, 198, 29, 0.6);
+  }
+}
+
+/* Utility Classes */
+.animate-fade-in-up {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.6s ease-out forwards;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Custom Gradients */
+.gradient-primary {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-purple) 100%);
+}
+
+.gradient-accent {
+  background: linear-gradient(135deg, var(--accent-gold) 0%, #FFD700 100%);
+}
+
+.gradient-success {
+  background: linear-gradient(135deg, var(--success-green) 0%, var(--green-light) 100%);
+}
+
+.gradient-ocean {
+  background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal-light) 100%);
+}
+
+/* Glass Effect */
+.glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Smooth Transitions */
+.smooth-transition {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Form Input Styles */
+.form-input {
+  @apply w-full px-4 py-3 rounded-xl border-2 border-transparent bg-white/90 text-gray-800 placeholder-gray-500 smooth-transition focus:outline-none focus:border-2;
+}
+
+.form-input:focus {
+  border-color: var(--teal-light);
+  box-shadow: 0 0 0 3px rgba(72, 179, 175, 0.1);
+  transform: translateY(-2px);
+}
+
+/* Button Styles */
+.btn-primary {
+  @apply w-full py-3 px-6 rounded-xl font-semibold text-white smooth-transition transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-opacity-50;
+  background: linear-gradient(135deg, var(--accent-gold) 0%, #FFD700 100%);
+  color: var(--navy-deep);
+  box-shadow: 0 4px 15px rgba(252, 198, 29, 0.3);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 8px 25px rgba(252, 198, 29, 0.4);
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn-secondary {
+  @apply w-full py-3 px-6 rounded-xl font-semibold text-white smooth-transition transform hover:scale-105 active:scale-95;
+  background: linear-gradient(135deg, var(--success-green) 0%, var(--green-light) 100%);
+  box-shadow: 0 4px 15px rgba(103, 192, 144, 0.3);
+}
+
+.btn-secondary:hover {
+  box-shadow: 0 8px 25px rgba(103, 192, 144, 0.4);
+  transform: translateY(-2px) scale(1.02);
+}
+
+/* Error/Success Message Styles */
+.alert-error {
+  @apply px-4 py-3 rounded-xl border-l-4 bg-red-50 border-red-400 text-red-700 animate-slide-in-right;
+}
+
+.alert-success {
+  @apply px-4 py-3 rounded-xl border-l-4 border-green-400 text-green-700 animate-slide-in-right;
+  background: linear-gradient(135deg, var(--green-light) 0%, rgba(167, 227, 153, 0.3) 100%);
+}
+
+/* Background Patterns */
+.bg-pattern {
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(252, 198, 29, 0.1) 0%, transparent 25%),
+    radial-gradient(circle at 75% 75%, rgba(72, 179, 175, 0.1) 0%, transparent 25%);
+}
+
+/* Loading Spinner */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-spinner {
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top: 3px solid var(--accent-gold);
+  width: 20px;
+  height: 20px;
+  animation: spin 1s linear infinite;
+}
