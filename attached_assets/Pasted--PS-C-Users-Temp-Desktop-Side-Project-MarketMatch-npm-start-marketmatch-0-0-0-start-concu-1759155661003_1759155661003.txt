@@ -1,0 +1,57 @@
+
+PS C:\Users\Temp\Desktop\Side Project\MarketMatch> npm start
+
+> marketmatch@0.0.0 start
+> concurrently "npm run server" "npm run dev"
+
+[0] 
+[0] > marketmatch@0.0.0 server
+[0] > nodemon backend/server.js
+[0]
+[1]
+[1] > marketmatch@0.0.0 dev
+[1] > vite
+[1]
+[0] [nodemon] 3.1.10
+[0] [nodemon] to restart at any time, enter `rs`
+[0] [nodemon] watching path(s): *.*
+[0] [nodemon] watching extensions: js,mjs,cjs,json
+[0] [nodemon] starting `node backend/server.js`
+[0] [dotenv@17.2.2] injecting env (9) from .env -- tip: 🔐 prevent committing .env to code: https://dotenvx.com/precommit
+[1] The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+[1] 
+[1]   VITE v6.3.6  ready in 576 ms
+[1]
+[1]   ➜  Local:   http://localhost:5000/
+[1]   ➜  Network: http://192.168.100.61:5000/
+[0] 👂 MongoDB connection listeners registered
+[0] 🔄 Attempting to connect to MongoDB... (attempt 1)
+[0] 📍 MongoDB URI: mongodb://localhost:27017/
+[0] (node:5300) [MONGOOSE] Warning: Duplicate schema index on {"slug":1} found. This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
+[0] (Use `node --trace-warnings ...` to show where the warning was created)
+[0] 🚀 MarketMatch API Server is running on port 3001
+[0] 📍 Health check: http://localhost:3001/api/health
+[0] 🌍 Environment: development
+[0] ✅ MongoDB Connected: localhost
+[0] ✅ Admin user created successfully
+[0] Admin Email: admin@marketmatch.com
+[0] 🎯 Database integration: READY
+[0] Registration error: MongoServerError: E11000 duplicate key error collection: test.users index: username_1 dup key: { username: null }
+[0]     at InsertOneOperation.execute (C:\Users\Temp\Desktop\Side Project\MarketMatch\node_modules\mongodb\lib\operations\insert.js:51:19)
+[0]     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+[0]     at async tryOperation (C:\Users\Temp\Desktop\Side Project\MarketMatch\node_modules\mongodb\lib\operations\execute_operation.js:207:20)
+[0]     at async executeOperation (C:\Users\Temp\Desktop\Side Project\MarketMatch\node_modules\mongodb\lib\operations\execute_operation.js:75:16)
+[0]     at async Collection.insertOne (C:\Users\Temp\Desktop\Side Project\MarketMatch\node_modules\mongodb\lib\collection.js:157:16) {
+[0]   errorLabelSet: Set(0) {},
+[0]   errorResponse: {
+[0]     index: 0,
+[0]     code: 11000,
+[0]     errmsg: 'E11000 duplicate key error collection: test.users index: username_1 dup key: { username: null }',
+[0]     keyPattern: { username: 1 },
+[0]     keyValue: { username: null }
+[0]   },
+[0]   index: 0,
+[0]   code: 11000,
+[0]   keyPattern: { username: 1 },
+[0]   keyValue: { username: null }
+[0] }

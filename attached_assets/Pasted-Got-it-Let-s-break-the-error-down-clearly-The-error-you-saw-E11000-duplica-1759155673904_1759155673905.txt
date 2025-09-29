@@ -1,0 +1,53 @@
+Got it 👍 Let’s break the error down clearly:
+
+---
+
+### The error you saw
+
+```
+E11000 duplicate key error collection: test.users index: username_1 dup key: { username: null }
+```
+
+---
+
+### 🔎 What it means
+
+1. **`E11000 duplicate key error`**
+   MongoDB is telling you that it tried to insert a new document, but it would violate a **unique index** (duplicate value in a field that must be unique).
+
+2. **`collection: test.users`**
+   The error happened in the `users` collection inside the `test` database.
+
+3. **`index: username_1`**
+   This shows the name of the unique index causing the problem:
+   → a unique index exists on the `username` field.
+
+4. **`dup key: { username: null }`**
+   The value being inserted for `username` is `null`.
+   Since unique indexes don’t allow multiple documents with the same value (and MongoDB treats `null` as a value), you can only have **one document with `username: null`**.
+   Your code tried to insert another document with `username: null`, so it failed.
+
+---
+
+### ⚡ Why this happened
+
+* Your **current schema doesn’t have a `username` field**, but your database **still has a unique index on `username`** from before.
+* Because `username` isn’t being set in new documents, MongoDB tries to store `username: null` every time.
+* The first user with `null` got inserted fine.
+* On the second attempt, MongoDB complained: *“Hey, I already have a document with `username: null`, and you told me `username` must be unique.”*
+
+---
+
+### ✅ The core issue
+
+The error is not from your schema, it’s from the **database index**.
+There’s a **stale unique index on `username`** that conflicts with your new schema (which doesn’t use `username` anymore).
+
+---
+
+👉 In short:
+MongoDB is blocking inserts because it thinks every new user has the same `username: null`, due to the unique constraint that you no longer need.
+
+---
+
+Do you want me to give you the **exact Mongo command** to safely remove that bad index so you can continue using only `email` as the unique field?
