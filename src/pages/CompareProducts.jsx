@@ -107,7 +107,7 @@ const CompareProducts = () => {
             </button>
             <Link
               to="/products"
-              className="bg-white text-gray-800 hover:bg-gray-100 px-6 py-3 rounded-xl font-semibold smooth-transition"
+              className="bg-white text-gray-800 hover:bg-gray-100 px-6 py-3 rounded-xl font-semibold smooth-transition shadow-brand"
             >
               Add More Products
             </Link>

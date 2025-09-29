@@ -272,7 +272,7 @@ const Products = () => {
                   {products.map((product, index) => (
                     <div 
                       key={product._id} 
-                      className="glass rounded-2xl overflow-hidden shadow-lg hover:shadow-xl smooth-transition transform hover:scale-105 animate-fade-in-up"
+                      className="glass rounded-2xl overflow-hidden shadow-brand hover:shadow-xl smooth-transition transform hover:scale-105 animate-fade-in-up"
                       style={{ animationDelay: `${index * 0.1}s` }}
                     >
                       {/* Product Image */}
@@ -297,7 +297,7 @@ const Products = () => {
                       {/* Product Info */}
                       <div className="p-4">
                         <Link to={`/products/${product._id}`}>
-                          <h3 className="font-bold text-gray-800 hover:text-teal-600 smooth-transition mb-2 line-clamp-2">
+                          <h3 className="font-bold text-gray-800 hover:text-brand.teal smooth-transition mb-2 line-clamp-2">
                             {product.name}
                           </h3>
                         </Link>
@@ -308,7 +308,7 @@ const Products = () => {
                         
                         <div className="flex items-center justify-between mb-3">
                           <div>
-                            <span className="text-2xl font-bold text-gray-800">
+                            <span className="text-2xl font-bold text-brand.navy">
                               ${product.price.toFixed(2)}
                             </span>
                             {product.originalPrice && product.originalPrice > product.price && (

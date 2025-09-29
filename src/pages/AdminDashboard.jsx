@@ -1,35 +1,97 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import ProfileEditor from '../components/ProfileEditor';
+import ApiService from '../utils/api';
 
 const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
+  const [stats, setStats] = useState(null);
+  const [pendingVendors, setPendingVendors] = useState([]);
+  const [pendingProducts, setPendingProducts] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const handleLogout = () => {
     logout();
     window.location.href = '/';
   };
 
-  const stats = [
-    { label: 'Total Users', value: '1,234', change: '+12%', icon: '👥' },
-    { label: 'Active Vendors', value: '89', change: '+5%', icon: '🏪' },
-    { label: 'Total Products', value: '5,672', change: '+18%', icon: '📦' },
-    { label: 'Monthly Revenue', value: '$45,678', change: '+25%', icon: '💰' }
-  ];
+  useEffect(() => {
+    if (activeTab === 'overview') {
+      loadStats();
+    }
+  }, [activeTab]);
 
-  const recentActivities = [
-    { id: 1, action: 'New vendor registration', user: 'TechStore Inc.', time: '2 hours ago', status: 'pending' },
-    { id: 2, action: 'Product reported', user: 'iPhone 15 Pro', time: '4 hours ago', status: 'review' },
-    { id: 3, action: 'User suspended', user: 'user@example.com', time: '6 hours ago', status: 'completed' },
-    { id: 4, action: 'Payment dispute', user: 'Order #12345', time: '8 hours ago', status: 'pending' }
-  ];
+  useEffect(() => {
+    if (activeTab === 'vendors') {
+      loadPendingVendors();
+    } else if (activeTab === 'products') {
+      loadPendingProducts();
+    }
+  }, [activeTab]);
 
-  const pendingApprovals = [
-    { id: 1, vendor: 'TechWorld Store', business: 'Electronics Retailer', submitted: '2024-01-15' },
-    { id: 2, vendor: 'Fashion Hub', business: 'Clothing & Accessories', submitted: '2024-01-14' },
-    { id: 3, vendor: 'Home Essentials', business: 'Home & Garden', submitted: '2024-01-13' }
-  ];
+  const loadStats = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await ApiService.getAdminStats();
+      if (res.success) setStats(res.stats);
+      else setError(res.message || 'Failed to load stats');
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadPendingVendors = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await ApiService.getPendingVendors({ limit: 20 });
+      if (res.success) setPendingVendors(res.vendors);
+      else setError(res.message || 'Failed to load vendors');
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadPendingProducts = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await ApiService.getPendingProducts({ limit: 20 });
+      if (res.success) setPendingProducts(res.products);
+      else setError(res.message || 'Failed to load products');
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleApproveVendor = async (id) => {
+    await ApiService.approveVendor(id);
+    await loadPendingVendors();
+  };
+
+  const handleRejectVendor = async (id) => {
+    await ApiService.rejectVendor(id);
+    await loadPendingVendors();
+  };
+
+  const handleApproveProduct = async (id) => {
+    await ApiService.approveProduct(id);
+    await loadPendingProducts();
+  };
+
+  const handleRejectProduct = async (id) => {
+    await ApiService.rejectProduct(id);
+    await loadPendingProducts();
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -85,7 +147,15 @@ const AdminDashboard = () => {
           <div className="space-y-8">
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {stats.map((stat, index) => (
+              {loading && (
+                <div className="bg-white rounded-lg shadow p-6 col-span-4">Loading...</div>
+              )}
+              {stats && [
+                { label: 'Total Users', value: stats.totalUsers, icon: '👥' },
+                { label: 'Pending Vendors', value: stats.vendorsPending, icon: '🏪' },
+                { label: 'Total Products', value: stats.totalProducts, icon: '📦' },
+                { label: 'Pending Products', value: stats.productsPending, icon: '📝' }
+              ].map((stat, index) => (
                 <div key={index} className="bg-white rounded-lg shadow p-6">
                   <div className="flex items-center justify-between">
                     <div>
@@ -94,35 +164,8 @@ const AdminDashboard = () => {
                     </div>
                     <div className="text-3xl">{stat.icon}</div>
                   </div>
-                  <div className="mt-2">
-                    <span className="text-sm text-green-600">{stat.change} from last month</span>
-                  </div>
                 </div>
               ))}
-            </div>
-
-            {/* Recent Activities */}
-            <div className="bg-white rounded-lg shadow">
-              <div className="px-6 py-4 border-b border-gray-200">
-                <h3 className="text-lg font-medium text-gray-900">Recent Activities</h3>
-              </div>
-              <div className="divide-y divide-gray-200">
-                {recentActivities.map((activity) => (
-                  <div key={activity.id} className="px-6 py-4 flex items-center justify-between">
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">{activity.action}</p>
-                      <p className="text-sm text-gray-600">{activity.user} • {activity.time}</p>
-                    </div>
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      activity.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                      activity.status === 'review' ? 'bg-orange-100 text-orange-800' :
-                      'bg-green-100 text-green-800'
-                    }`}>
-                      {activity.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         )}
@@ -134,24 +177,50 @@ const AdminDashboard = () => {
               <h3 className="text-lg font-medium text-gray-900">Pending Vendor Approvals</h3>
             </div>
             <div className="divide-y divide-gray-200">
-              {pendingApprovals.map((vendor) => (
-                <div key={vendor.id} className="px-6 py-4">
+              {loading && (<div className="px-6 py-4">Loading...</div>)}
+              {error && (<div className="px-6 py-4 text-red-600">{error}</div>)}
+              {pendingVendors.map((vendor) => (
+                <div key={vendor._id} className="px-6 py-4">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
-                      <h4 className="text-sm font-medium text-gray-900">{vendor.vendor}</h4>
-                      <p className="text-sm text-gray-600">{vendor.business}</p>
-                      <p className="text-xs text-gray-500">Submitted: {vendor.submitted}</p>
+                      <h4 className="text-sm font-medium text-gray-900">{vendor.name}</h4>
+                      <p className="text-sm text-gray-600">{vendor.businessName}</p>
+                      <p className="text-xs text-gray-500">{new Date(vendor.createdAt).toLocaleString()}</p>
                     </div>
                     <div className="flex space-x-2">
-                      <button className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors">
-                        Approve
-                      </button>
-                      <button className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors">
-                        Reject
-                      </button>
+                      <button onClick={() => handleApproveVendor(vendor._id)} className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors">Approve</button>
+                      <button onClick={() => handleRejectVendor(vendor._id)} className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors">Reject</button>
                       <button className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors">
                         Details
                       </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Product Approvals Tab */}
+        {activeTab === 'products' && (
+          <div className="bg-white rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-medium text-gray-900">Pending Product Approvals</h3>
+            </div>
+            <div className="divide-y divide-gray-200">
+              {loading && (<div className="px-6 py-4">Loading...</div>)}
+              {error && (<div className="px-6 py-4 text-red-600">{error}</div>)}
+              {pendingProducts.map((product) => (
+                <div key={product._id} className="px-6 py-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <h4 className="text-sm font-medium text-gray-900">{product.name}</h4>
+                      <p className="text-sm text-gray-600">SKU: {product.sku} • ${product.price}</p>
+                      <p className="text-xs text-gray-500">Vendor: {product.vendor?.businessName || product.vendor?.name}</p>
+                    </div>
+                    <div className="flex space-x-2">
+                      <button onClick={() => handleApproveProduct(product._id)} className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors">Approve</button>
+                      <button onClick={() => handleRejectProduct(product._id)} className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors">Reject</button>
                     </div>
                   </div>
                 </div>

@@ -13,9 +13,15 @@ import About from './pages/About';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
+import CheckoutPage from './pages/Checkout';
 import CompareProducts from './pages/CompareProducts';
 import AdminDashboard from './pages/AdminDashboard';
 import VendorDashboard from './pages/VendorDashboard';
+import Support from './pages/Support';
+import Help from './pages/Help';
+import Shipping from './pages/Shipping';
+import Returns from './pages/Returns';
+import Privacy from './pages/Privacy';
 
 // Component to conditionally render header based on route
 const ConditionalHeader = () => {
@@ -46,7 +52,17 @@ function App() {
                   <Route path="/products" element={<Products />} />
                   <Route path="/products/:id" element={<ProductDetail />} />
                   <Route path="/cart" element={<Cart />} />
+                  <Route path="/checkout" element={
+                    <ProtectedRoute allowedRoles={["buyer","vendor","admin"]}>
+                      <CheckoutPage />
+                    </ProtectedRoute>
+                  } />
                   <Route path="/compare" element={<CompareProducts />} />
+                  <Route path="/support" element={<Support />} />
+                  <Route path="/help" element={<Help />} />
+                  <Route path="/shipping" element={<Shipping />} />
+                  <Route path="/returns" element={<Returns />} />
+                  <Route path="/privacy" element={<Privacy />} />
                   
                   {/* Protected Dashboard Routes */}
                   <Route path="/admin/dashboard" element={

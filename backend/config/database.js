@@ -126,18 +126,16 @@ const getConnectionStatus = () => {
 const createAdminUser = async () => {
   try {
     const User = require('../models/User');
-    const bcrypt = require('bcryptjs');
     
     const adminEmail = process.env.ADMIN_EMAIL || 'admin@marketmatch.com';
     const existingAdmin = await User.findOne({ email: adminEmail });
     
     if (!existingAdmin) {
-      const hashedPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'admin123', 12);
-      
       const adminUser = new User({
         name: process.env.ADMIN_NAME || 'System Administrator',
         email: adminEmail,
-        password: hashedPassword,
+        // IMPORTANT: set plain password here so the User pre-save hook hashes it ONCE
+        password: process.env.ADMIN_PASSWORD || 'admin123',
         role: 'admin',
         isVerified: true
       });

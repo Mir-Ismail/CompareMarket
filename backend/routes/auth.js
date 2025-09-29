@@ -185,15 +185,19 @@ router.put('/profile', protect, async (req, res) => {
     
     const updateData = {};
     
-    // Basic profile fields
-    if (name) updateData.name = name;
+    // Basic profile fields with immutability rules
+    // Admin name and email are fixed
+    if (req.user.role !== 'admin') {
+      if (name) updateData.name = name;
+    }
     if (phone) updateData.phone = phone;
     if (address) updateData.address = address;
     
     // Vendor-specific fields
     if (req.user.role === 'vendor') {
-      if (businessName) updateData.businessName = businessName;
-      if (businessDescription) updateData.businessDescription = businessDescription;
+      // Business name is immutable once set; description is immutable after approval
+      if (businessName && !req.user.businessName) updateData.businessName = businessName;
+      if (businessDescription && req.user.isApproved !== true) updateData.businessDescription = businessDescription;
     }
     
     const user = await User.findByIdAndUpdate(
@@ -201,6 +205,20 @@ router.put('/profile', protect, async (req, res) => {
       updateData,
       { new: true, runValidators: true }
     ).select('-password');
+
+    // Audit log: profile update
+    try {
+      const AuditLog = require('../models/AuditLog');
+      await AuditLog.create({
+        actor: req.user._id,
+        action: 'user.profile.update',
+        targetType: 'User',
+        targetId: req.user._id,
+        metadata: { fields: Object.keys(updateData) }
+      });
+    } catch (e) {
+      // non-blocking
+    }
     
     res.json({
       success: true,

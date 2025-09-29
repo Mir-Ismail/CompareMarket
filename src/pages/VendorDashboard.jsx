@@ -68,12 +68,24 @@ const VendorDashboard = () => {
     window.location.href = '/';
   };
 
-  // Mock data for demo (will be replaced with real API calls)
-  const recentOrders = [
-    { id: '#12345', customer: 'John Smith', product: 'Wireless Headphones', amount: '$89.99', status: 'pending', date: '2024-01-15' },
-    { id: '#12344', customer: 'Sarah Johnson', product: 'Smartphone Case', amount: '$24.99', status: 'shipped', date: '2024-01-14' },
-    { id: '#12343', customer: 'Mike Brown', product: 'USB Cable', amount: '$15.99', status: 'delivered', date: '2024-01-13' }
-  ];
+  const [recentOrders, setRecentOrders] = useState([]);
+
+  useEffect(() => {
+    if (user && activeTab === 'overview') {
+      loadRecentOrders();
+    }
+  }, [user, activeTab]);
+
+  const loadRecentOrders = async () => {
+    try {
+      const res = await ApiService.getOrders({ limit: 5 });
+      if (res.success) {
+        setRecentOrders(res.orders || []);
+      }
+    } catch (e) {
+      // non-blocking
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -216,21 +228,21 @@ const VendorDashboard = () => {
               </div>
               <div className="divide-y divide-gray-200">
                 {recentOrders.slice(0, 5).map((order) => (
-                  <div key={order.id} className="px-6 py-4 flex items-center justify-between">
+                  <div key={order._id} className="px-6 py-4 flex items-center justify-between">
                     <div className="flex-1">
                       <div className="flex items-center space-x-4">
                         <div>
-                          <p className="text-sm font-medium text-gray-900">{order.id}</p>
-                          <p className="text-sm text-gray-600">{order.customer}</p>
+                          <p className="text-sm font-medium text-gray-900">{order.orderNumber}</p>
+                          <p className="text-sm text-gray-600">{order.customer?.name}</p>
                         </div>
                         <div>
-                          <p className="text-sm text-gray-900">{order.product}</p>
-                          <p className="text-sm text-gray-600">{order.date}</p>
+                          <p className="text-sm text-gray-900">{order.items?.[0]?.product?.name || `${order.items?.length || 0} items`}</p>
+                          <p className="text-sm text-gray-600">{new Date(order.createdAt).toLocaleString()}</p>
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center space-x-4">
-                      <p className="text-sm font-medium text-gray-900">{order.amount}</p>
+                      <p className="text-sm font-medium text-gray-900">${order.totalAmount?.toFixed?.(2) || order.totalAmount || ''}</p>
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                         order.status === 'processing' ? 'bg-blue-100 text-blue-800' :

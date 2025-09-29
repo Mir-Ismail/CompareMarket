@@ -215,6 +215,37 @@ class ApiService {
     });
   }
 
+  // Admin API methods
+  async getAdminStats() {
+    return this.request('/admin/stats', { method: 'GET' });
+  }
+
+  async getPendingVendors(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    return this.request(`/admin/vendors/pending${queryString ? '?' + queryString : ''}`, { method: 'GET' });
+  }
+
+  async approveVendor(vendorId) {
+    return this.request(`/admin/vendors/${vendorId}/approve`, { method: 'PUT' });
+  }
+
+  async rejectVendor(vendorId) {
+    return this.request(`/admin/vendors/${vendorId}/reject`, { method: 'PUT' });
+  }
+
+  async getPendingProducts(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    return this.request(`/admin/products/pending${queryString ? '?' + queryString : ''}`, { method: 'GET' });
+  }
+
+  async approveProduct(productId) {
+    return this.request(`/admin/products/${productId}/approve`, { method: 'PUT' });
+  }
+
+  async rejectProduct(productId) {
+    return this.request(`/admin/products/${productId}/reject`, { method: 'PUT' });
+  }
+
   async createReview(reviewData) {
     return this.request('/reviews', {
       method: 'POST',

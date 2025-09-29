@@ -7,7 +7,7 @@ dotenv.config();
 const fixDatabase = async () => {
   try {
     // Connect to MongoDB
-    const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/marketmatch';
+    const mongoUri = process.env.MONGODB_URI;
     console.log('🔄 Connecting to MongoDB...');
     console.log('📍 URI:', mongoUri.replace(/\/\/([^:]+):([^@]+)@/, '//***:***@'));
     

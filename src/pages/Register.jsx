@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -17,6 +17,7 @@ const Register = () => {
   const [success, setSuccess] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isValid, setIsValid] = useState(false);
 
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -30,6 +31,14 @@ const Register = () => {
     if (error) setError('');
     if (success) setSuccess('');
   };
+
+  useEffect(() => {
+    const emailOk = /.+@.+\..+/.test(formData.email);
+    const passOk = formData.password.length >= 6 && formData.password === formData.confirmPassword;
+    const nameOk = formData.name.trim().length >= 2;
+    const vendorOk = formData.role !== 'vendor' || formData.businessName.trim().length > 0;
+    setIsValid(emailOk && passOk && nameOk && vendorOk);
+  }, [formData]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -95,15 +104,18 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Join MarketMatch
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
-            Create your account to start buying or selling
-          </p>
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+        <div className="hidden lg:block">
+          <div className="bg-white/70 backdrop-blur-sm rounded-2xl shadow p-8 border sticky top-8">
+            <h1 className="text-3xl font-extrabold text-gray-900">Create your MarketMatch account</h1>
+            <p className="mt-3 text-gray-600">Buyers get a personalized shopping experience. Vendors get powerful tools to manage products, orders, and analytics.</p>
+            <ul className="mt-6 space-y-3 text-gray-700">
+              <li>• Secure authentication</li>
+              <li>• Role-based dashboards</li>
+              <li>• Fast product uploads with image support</li>
+            </ul>
+          </div>
         </div>
 
         {error && (
@@ -118,7 +130,7 @@ const Register = () => {
           </div>
         )}
 
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+        <form className="mt-0 space-y-6 max-w-md w-full mx-auto bg-white rounded-2xl shadow-lg border p-8" onSubmit={handleSubmit}>
           <div className="space-y-4">
             <div>
               <input
@@ -126,7 +138,7 @@ const Register = () => {
                 name="name"
                 type="text"
                 required
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
                 placeholder="Full Name"
                 value={formData.name}
                 onChange={handleChange}
@@ -139,7 +151,7 @@ const Register = () => {
                 name="email"
                 type="email"
                 required
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
                 placeholder="Email address"
                 value={formData.email}
                 onChange={handleChange}
@@ -153,7 +165,7 @@ const Register = () => {
               <select
                 id="role"
                 name="role"
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
                 value={formData.role}
                 onChange={handleChange}
                 disabled={isSubmitting}
@@ -171,7 +183,7 @@ const Register = () => {
                     name="businessName"
                     type="text"
                     required
-                    className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
                     placeholder="Business Name"
                     value={formData.businessName}
                     onChange={handleChange}
@@ -183,7 +195,7 @@ const Register = () => {
                     id="businessDescription"
                     name="businessDescription"
                     rows={3}
-                    className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
                     placeholder="Describe your business (optional)"
                     value={formData.businessDescription}
                     onChange={handleChange}
@@ -199,7 +211,7 @@ const Register = () => {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 required
-                className="appearance-none relative block w-full px-3 py-2 pr-10 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="appearance-none relative block w-full px-3 py-2 pr-10 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
                 placeholder="Password (minimum 6 characters)"
                 value={formData.password}
                 onChange={handleChange}
@@ -228,7 +240,7 @@ const Register = () => {
                 name="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 required
-                className="appearance-none relative block w-full px-3 py-2 pr-10 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="appearance-none relative block w-full px-3 py-2 pr-10 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
                 placeholder="Confirm Password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
@@ -256,8 +268,8 @@ const Register = () => {
           <div>
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isSubmitting || !isValid}
+              className="group relative w-full flex justify-center py-2.5 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? 'Creating Account...' : 'Create Account'}
             </button>
