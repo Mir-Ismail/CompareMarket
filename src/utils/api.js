@@ -207,6 +207,60 @@ class ApiService {
     });
   }
 
+  // Review management methods
+  async getProductReviews(productId, params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    return this.request(`/reviews/product/${productId}${queryString ? '?' + queryString : ''}`, {
+      method: 'GET'
+    });
+  }
+
+  async createReview(reviewData) {
+    return this.request('/reviews', {
+      method: 'POST',
+      body: reviewData
+    });
+  }
+
+  async updateReview(reviewId, reviewData) {
+    return this.request(`/reviews/${reviewId}`, {
+      method: 'PUT',
+      body: reviewData
+    });
+  }
+
+  async deleteReview(reviewId) {
+    return this.request(`/reviews/${reviewId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  async markReviewHelpful(reviewId) {
+    return this.request(`/reviews/${reviewId}/helpful`, {
+      method: 'PUT'
+    });
+  }
+
+  async respondToReview(reviewId, response) {
+    return this.request(`/reviews/${reviewId}/respond`, {
+      method: 'PUT',
+      body: { message: response }
+    });
+  }
+
+  async getUserReviews(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    return this.request(`/reviews/user/my-reviews${queryString ? '?' + queryString : ''}`, {
+      method: 'GET'
+    });
+  }
+
+  async checkReviewEligibility(productId) {
+    return this.request(`/reviews/check/${productId}`, {
+      method: 'GET'
+    });
+  }
+
   // Helper methods for token management
   setToken(token) {
     localStorage.setItem('token', token);

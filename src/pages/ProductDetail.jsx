@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ApiService from '../utils/api';
+import ProductReviews from '../components/ProductReviews';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -329,6 +330,14 @@ const ProductDetail = () => {
                 </div>
               )}
             </div>
+          </div>
+        </div>
+
+        {/* Product Reviews Section */}
+        <div className="mt-12">
+          <div className="bg-white rounded-2xl shadow-lg p-8">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">Customer Reviews</h2>
+            <ProductReviews productId={product._id} />
           </div>
         </div>
       </div>
