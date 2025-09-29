@@ -11,7 +11,11 @@ const heartbeatDelay = 30000; // Check every 30 seconds after max retries
 
 const connectDB = async (retryCount = 0, isHeartbeat = false) => {
   try {
-    const mongoUri = process.env.MONGODB_URI || 'mongodb+srv://useuer121_db_user:faQuqLdMrIFaSATs@market.fsrltrc.mongodb.net/marketmatch';
+    const mongoUri = process.env.MONGODB_URI;
+    
+    if (!mongoUri) {
+      throw new Error('MONGODB_URI environment variable is not set. Please check your Replit secrets.');
+    }
     
     if (!isHeartbeat) {
       console.log(`🔄 Attempting to connect to MongoDB... (attempt ${retryCount + 1})`);
