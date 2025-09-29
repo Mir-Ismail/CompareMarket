@@ -167,9 +167,115 @@ router.get('/me', protect, async (req, res) => {
       email: req.user.email,
       role: req.user.role,
       isApproved: req.user.isApproved,
-      businessName: req.user.businessName
+      businessName: req.user.businessName,
+      businessDescription: req.user.businessDescription,
+      phone: req.user.phone,
+      address: req.user.address,
+      avatar: req.user.avatar
     }
   });
+});
+
+// @desc    Update user profile
+// @route   PUT /api/auth/profile
+// @access  Private
+router.put('/profile', protect, async (req, res) => {
+  try {
+    const { name, phone, address, businessName, businessDescription } = req.body;
+    
+    const updateData = {};
+    
+    // Basic profile fields
+    if (name) updateData.name = name;
+    if (phone) updateData.phone = phone;
+    if (address) updateData.address = address;
+    
+    // Vendor-specific fields
+    if (req.user.role === 'vendor') {
+      if (businessName) updateData.businessName = businessName;
+      if (businessDescription) updateData.businessDescription = businessDescription;
+    }
+    
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      updateData,
+      { new: true, runValidators: true }
+    ).select('-password');
+    
+    res.json({
+      success: true,
+      message: 'Profile updated successfully',
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isApproved: user.isApproved,
+        businessName: user.businessName,
+        businessDescription: user.businessDescription,
+        phone: user.phone,
+        address: user.address,
+        avatar: user.avatar
+      }
+    });
+  } catch (error) {
+    console.error('Profile update error:', error);
+    res.status(400).json({
+      success: false,
+      message: error.message || 'Error updating profile'
+    });
+  }
+});
+
+// @desc    Change password
+// @route   PUT /api/auth/password
+// @access  Private
+router.put('/password', protect, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    
+    // Validation
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide current password and new password'
+      });
+    }
+    
+    if (newPassword.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be at least 6 characters long'
+      });
+    }
+    
+    // Get user with password
+    const user = await User.findById(req.user._id).select('+password');
+    
+    // Check current password
+    const isCurrentPasswordValid = await user.comparePassword(currentPassword);
+    if (!isCurrentPasswordValid) {
+      return res.status(400).json({
+        success: false,
+        message: 'Current password is incorrect'
+      });
+    }
+    
+    // Update password
+    user.password = newPassword;
+    await user.save();
+    
+    res.json({
+      success: true,
+      message: 'Password updated successfully'
+    });
+  } catch (error) {
+    console.error('Password change error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error changing password'
+    });
+  }
 });
 
 module.exports = router;

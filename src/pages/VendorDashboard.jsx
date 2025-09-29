@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import ApiService from '../utils/api';
+import ProfileEditor from '../components/ProfileEditor';
 
 const VendorDashboard = () => {
   const { user, logout } = useAuth();
@@ -358,8 +359,13 @@ const VendorDashboard = () => {
           </div>
         )}
 
+        {/* Profile Tab */}
+        {activeTab === 'profile' && (
+          <ProfileEditor />
+        )}
+
         {/* Other tabs - placeholder content */}
-        {activeTab !== 'overview' && activeTab !== 'products' && (
+        {activeTab !== 'overview' && activeTab !== 'products' && activeTab !== 'profile' && (
           <div className="bg-white rounded-lg shadow p-6">
             <div className="text-center py-12">
               <div className="text-6xl mb-4">🚧</div>

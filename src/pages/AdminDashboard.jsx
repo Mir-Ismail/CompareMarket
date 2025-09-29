@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import ProfileEditor from '../components/ProfileEditor';
 
 const AdminDashboard = () => {
   const { user, logout } = useAuth();
@@ -60,7 +61,8 @@ const AdminDashboard = () => {
                 { id: 'users', name: 'User Management', icon: '👥' },
                 { id: 'vendors', name: 'Vendor Approvals', icon: '🏪' },
                 { id: 'products', name: 'Product Management', icon: '📦' },
-                { id: 'analytics', name: 'Analytics', icon: '📈' }
+                { id: 'analytics', name: 'Analytics', icon: '📈' },
+                { id: 'profile', name: 'Profile', icon: '⚙️' }
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -158,8 +160,13 @@ const AdminDashboard = () => {
           </div>
         )}
 
+        {/* Profile Tab */}
+        {activeTab === 'profile' && (
+          <ProfileEditor />
+        )}
+
         {/* Other tabs - placeholder content */}
-        {activeTab !== 'overview' && activeTab !== 'vendors' && (
+        {activeTab !== 'overview' && activeTab !== 'vendors' && activeTab !== 'profile' && (
           <div className="bg-white rounded-lg shadow p-6">
             <div className="text-center py-12">
               <div className="text-6xl mb-4">🚧</div>

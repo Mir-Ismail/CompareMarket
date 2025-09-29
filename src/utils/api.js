@@ -67,6 +67,20 @@ class ApiService {
     });
   }
 
+  async updateProfile(profileData) {
+    return this.request('/auth/profile', {
+      method: 'PUT',
+      body: profileData,
+    });
+  }
+
+  async changePassword(passwordData) {
+    return this.request('/auth/password', {
+      method: 'PUT',
+      body: passwordData,
+    });
+  }
+
   // Product API methods
   async getProducts(params = {}) {
     const queryString = new URLSearchParams(params).toString();
