@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { ComparisonProvider } from './context/ComparisonContext';
@@ -17,6 +17,18 @@ import CompareProducts from './pages/CompareProducts';
 import AdminDashboard from './pages/AdminDashboard';
 import VendorDashboard from './pages/VendorDashboard';
 
+// Component to conditionally render header based on route
+const ConditionalHeader = () => {
+  const location = useLocation();
+  
+  // Routes where header should be hidden (dashboard pages)
+  const hideHeaderRoutes = ['/admin/dashboard', '/vendor/dashboard'];
+  
+  const shouldHideHeader = hideHeaderRoutes.includes(location.pathname);
+  
+  return !shouldHideHeader ? <Header /> : null;
+};
+
 function App() {
   return (
     <AuthProvider>
@@ -24,7 +36,7 @@ function App() {
         <ComparisonProvider>
           <Router>
             <div className="min-h-screen flex flex-col bg-gray-50">
-              <Header />
+              <ConditionalHeader />
               <main className="flex-grow">
                 <Routes>
                   <Route path="/" element={<Home />} />
