@@ -11,7 +11,7 @@ const heartbeatDelay = 30000; // Check every 30 seconds after max retries
 
 const connectDB = async (retryCount = 0, isHeartbeat = false) => {
   try {
-    const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/marketmatch';
+    const mongoUri = process.env.MONGODB_URI || 'mongodb+srv://useuer121_db_user:faQuqLdMrIFaSATs@market.fsrltrc.mongodb.net/marketmatch';
     
     if (!isHeartbeat) {
       console.log(`🔄 Attempting to connect to MongoDB... (attempt ${retryCount + 1})`);
