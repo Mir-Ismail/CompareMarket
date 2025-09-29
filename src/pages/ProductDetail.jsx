@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useCart } from '../context/CartContext';
-import { useComparison } from '../context/ComparisonContext';
+import { useAuth } from '../context/AuthContext';
 import ApiService from '../utils/api';
 
 const ProductDetail = () => {
@@ -13,8 +12,9 @@ const ProductDetail = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   
-  const { addToCart, isInCart, getCartItem } = useCart();
-  const { addToComparison, isInComparison, canAddToComparison } = useComparison();
+  const { user } = useAuth();
+  const [addingToCart, setAddingToCart] = useState(false);
+  const [cartMessage, setCartMessage] = useState('');
 
   useEffect(() => {
     if (id) {
@@ -41,20 +41,39 @@ const ProductDetail = () => {
     }
   };
 
-  const handleAddToCart = () => {
-    addToCart(product, quantity);
-  };
-
-  const handleBuyNow = () => {
-    addToCart(product, quantity);
-    navigate('/cart');
-  };
-
-  const handleAddToComparison = () => {
-    const { canAdd } = canAddToComparison(product);
-    if (canAdd) {
-      addToComparison(product);
+  const handleAddToCart = async () => {
+    if (!user) {
+      navigate('/login');
+      return;
     }
+
+    try {
+      setAddingToCart(true);
+      setCartMessage('');
+      
+      const response = await ApiService.addToCart(product._id, quantity);
+      
+      if (response.success) {
+        setCartMessage('✅ Added to cart successfully!');
+        setTimeout(() => setCartMessage(''), 3000);
+      }
+    } catch (error) {
+      setCartMessage(`❌ ${error.message}`);
+      setTimeout(() => setCartMessage(''), 5000);
+    } finally {
+      setAddingToCart(false);
+    }
+  };
+
+  const handleBuyNow = async () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    await handleAddToCart();
+    // You can navigate to cart or checkout page here
+    // navigate('/cart');
   };
 
   if (loading) {
@@ -88,7 +107,6 @@ const ProductDetail = () => {
     );
   }
 
-  const cartItem = getCartItem(product._id);
   const maxQuantity = Math.min(product.stock, 10); // Limit to 10 or available stock
   
   return (

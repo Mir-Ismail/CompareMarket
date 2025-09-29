@@ -128,6 +128,85 @@ class ApiService {
     });
   }
 
+  // Cart management methods
+  async getCart() {
+    return this.request('/cart', {
+      method: 'GET',
+    });
+  }
+
+  async addToCart(productId, quantity = 1) {
+    return this.request('/cart/add', {
+      method: 'POST',
+      body: { productId, quantity }
+    });
+  }
+
+  async updateCartItem(productId, quantity) {
+    return this.request('/cart/update', {
+      method: 'PUT',
+      body: { productId, quantity }
+    });
+  }
+
+  async removeFromCart(productId) {
+    return this.request(`/cart/remove/${productId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  async clearCart() {
+    return this.request('/cart/clear', {
+      method: 'DELETE'
+    });
+  }
+
+  async getCartCount() {
+    return this.request('/cart/count', {
+      method: 'GET'
+    });
+  }
+
+  // Order management methods
+  async createOrder(orderData) {
+    return this.request('/orders', {
+      method: 'POST',
+      body: orderData
+    });
+  }
+
+  async getOrders(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    return this.request(`/orders${queryString ? '?' + queryString : ''}`, {
+      method: 'GET'
+    });
+  }
+
+  async getOrder(id) {
+    return this.request(`/orders/${id}`, {
+      method: 'GET'
+    });
+  }
+
+  async updateOrderStatus(id, statusData) {
+    return this.request(`/orders/${id}/status`, {
+      method: 'PUT',
+      body: statusData
+    });
+  }
+
+  async cancelOrder(id) {
+    return this.request(`/orders/${id}/cancel`, {
+      method: 'PUT'
+    });
+  }
+
+  async getOrderStats() {
+    return this.request('/orders/stats', {
+      method: 'GET'
+    });
+  }
+
   // Helper methods for token management
   setToken(token) {
     localStorage.setItem('token', token);
